@@ -1,0 +1,1328 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>FC Komet</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Orbitron:wght@500;700;900&family=Cinzel:wght@600;700&display=swap');
+
+:root{
+  --bg:#0B0B0C;
+  --bg-alt:#050505;
+  --panel:rgba(255,255,255,.045);
+  --panel-strong:rgba(255,255,255,.07);
+  --border:rgba(212,175,55,.28);
+  --border-soft:rgba(212,175,55,.14);
+  --gold:#D4AF37;
+  --gold-bright:#F2D77E;
+  --gold-dim:#8a7327;
+  --text:#F3EFE4;
+  --muted:#9C9686;
+  --green:#3FA766;
+  --red:#C0392B;
+  --radius:16px;
+}
+*{box-sizing:border-box; margin:0; padding:0;}
+html,body{background:var(--bg); color:var(--text); font-family:'Cairo',sans-serif; scroll-behavior:smooth;}
+body{min-height:100vh; position:relative; overflow-x:hidden;}
+::selection{background:var(--gold); color:#0B0B0C;}
+::-webkit-scrollbar{width:8px;}
+::-webkit-scrollbar-track{background:var(--bg-alt);}
+::-webkit-scrollbar-thumb{background:var(--gold-dim); border-radius:10px;}
+
+a{color:inherit; text-decoration:none;}
+button{font-family:inherit; cursor:pointer;}
+input,select,textarea{font-family:'Cairo',sans-serif;}
+
+.num{font-family:'Orbitron',sans-serif;}
+h1,h2,h3,.display{font-family:'Cairo',sans-serif; font-weight:900;}
+
+body.lang-en{font-family:'Cairo',sans-serif;}
+
+/* ===== background texture ===== */
+#bgfx{position:fixed; inset:0; z-index:0; pointer-events:none; overflow:hidden;}
+#bgfx::before{content:""; position:absolute; inset:-20%; background:
+  radial-gradient(ellipse 700px 500px at 15% 0%, rgba(212,175,55,.10), transparent 60%),
+  radial-gradient(ellipse 800px 600px at 100% 20%, rgba(212,175,55,.06), transparent 60%),
+  repeating-linear-gradient(90deg, rgba(255,255,255,0.012) 0 1px, transparent 1px 90px);
+}
+#bgfx .pitch-lines{position:absolute; inset:0; opacity:.05;
+  background-image: radial-gradient(circle at 50% 50%, transparent 118px, var(--gold) 120px, var(--gold) 121px, transparent 123px);
+  background-size:600px 600px; background-position:center 40%; background-repeat:no-repeat;
+}
+
+/* ===== splash ===== */
+#splash{position:fixed; inset:0; z-index:999; background:var(--bg-alt); display:flex; align-items:center; justify-content:center; flex-direction:column; gap:22px; transition:opacity .6s ease, visibility .6s ease;}
+#splash.hide{opacity:0; visibility:hidden; pointer-events:none;}
+.crest{width:96px; height:96px; animation:crestPulse 1.8s ease-in-out infinite;}
+@keyframes crestPulse{0%,100%{transform:scale(1); filter:drop-shadow(0 0 6px rgba(212,175,55,.3));} 50%{transform:scale(1.06); filter:drop-shadow(0 0 18px rgba(212,175,55,.55));}}
+.splash-bar{width:220px; height:3px; background:rgba(255,255,255,.08); border-radius:3px; overflow:hidden;}
+.splash-bar i{display:block; height:100%; width:40%; background:linear-gradient(90deg, var(--gold-dim), var(--gold-bright)); animation:load 1.1s ease-in-out infinite;}
+@keyframes load{0%{transform:translateX(-100%);} 100%{transform:translateX(350%);}}
+.splash-txt{font-family:'Orbitron'; letter-spacing:4px; font-size:12px; color:var(--muted);}
+
+/* ===== layout shells ===== */
+#app{position:relative; z-index:1; min-height:100vh; display:flex; flex-direction:column;}
+
+/* ===== navbar ===== */
+nav.topbar{position:sticky; top:0; z-index:50; display:flex; align-items:center; justify-content:space-between; gap:16px; padding:14px 28px; background:rgba(9,9,10,.72); backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px); border-bottom:1px solid var(--border-soft);}
+.brand{display:flex; align-items:center; gap:10px; cursor:pointer;}
+.brand svg{width:34px; height:34px;}
+.brand-name{font-weight:900; font-size:18px; letter-spacing:.5px;}
+.brand-name b{color:var(--gold);}
+.navlinks{display:flex; gap:4px; flex-wrap:wrap;}
+.navlinks a{padding:8px 14px; font-size:14.5px; font-weight:600; color:var(--muted); border-radius:10px; transition:.25s;}
+.navlinks a:hover{color:var(--text); background:var(--panel);}
+.navlinks a.active{color:var(--gold); background:var(--panel-strong);}
+.nav-actions{display:flex; align-items:center; gap:10px;}
+.icon-btn{width:38px; height:38px; display:flex; align-items:center; justify-content:center; border-radius:10px; background:var(--panel); border:1px solid var(--border-soft); color:var(--muted); font-size:16px; transition:.2s;}
+.icon-btn:hover{color:var(--gold); border-color:var(--border);}
+.burger{display:none;}
+
+.btn{display:inline-flex; align-items:center; justify-content:center; gap:8px; padding:11px 22px; border-radius:11px; font-weight:700; font-size:14.5px; border:1px solid transparent; transition:.25s; white-space:nowrap;}
+.btn-gold{background:linear-gradient(135deg, var(--gold-bright), var(--gold) 60%, var(--gold-dim)); color:#0B0B0C; box-shadow:0 8px 24px -8px rgba(212,175,55,.5);}
+.btn-gold:hover{transform:translateY(-2px); box-shadow:0 12px 30px -8px rgba(212,175,55,.65);}
+.btn-ghost{background:var(--panel); color:var(--text); border-color:var(--border-soft);}
+.btn-ghost:hover{border-color:var(--border); color:var(--gold-bright);}
+.btn-danger{background:rgba(192,57,43,.15); color:#e8988e; border-color:rgba(192,57,43,.4);}
+.btn-danger:hover{background:rgba(192,57,43,.28);}
+.btn-sm{padding:7px 14px; font-size:13px; border-radius:9px;}
+.btn-block{width:100%;}
+.btn[disabled]{opacity:.4; cursor:not-allowed; transform:none !important;}
+
+/* ===== generic ===== */
+.wrap{max-width:1180px; margin:0 auto; padding:0 28px; width:100%;}
+.section{padding:70px 0;}
+.eyebrow{font-family:'Orbitron'; letter-spacing:3px; font-size:11.5px; color:var(--gold); font-weight:700; margin-bottom:12px; display:flex; align-items:center; gap:10px;}
+.eyebrow::before{content:""; width:26px; height:2px; background:var(--gold);}
+.section-title{font-size:32px; margin-bottom:8px;}
+.section-sub{color:var(--muted); font-size:15px; margin-bottom:34px; max-width:640px; line-height:1.9;}
+
+.card{background:var(--panel); border:1px solid var(--border-soft); border-radius:var(--radius); backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px);}
+.card-pad{padding:24px;}
+.glow-hover{transition:.3s;}
+.glow-hover:hover{border-color:var(--border); transform:translateY(-4px); box-shadow:0 16px 40px -18px rgba(212,175,55,.35);}
+
+/* ===== hero ===== */
+.hero{position:relative; min-height:88vh; display:flex; align-items:center; justify-content:center; text-align:center; overflow:hidden; padding:60px 20px;}
+.hero-glow{position:absolute; top:-10%; left:50%; transform:translateX(-50%); width:900px; height:900px; background:radial-gradient(circle, rgba(212,175,55,.16), transparent 65%); pointer-events:none;}
+.hero-flare{position:absolute; inset:0; background:
+  radial-gradient(circle 3px at 20% 30%, rgba(255,255,255,.5), transparent),
+  radial-gradient(circle 2px at 80% 20%, rgba(255,255,255,.4), transparent),
+  radial-gradient(circle 2px at 65% 70%, rgba(255,255,255,.3), transparent),
+  radial-gradient(circle 3px at 30% 80%, rgba(255,255,255,.35), transparent);
+  animation:twinkle 4s ease-in-out infinite alternate;}
+@keyframes twinkle{from{opacity:.4;} to{opacity:1;}}
+.hero-crest{width:110px; height:110px; margin:0 auto 22px; animation:floatY 5s ease-in-out infinite;}
+@keyframes floatY{0%,100%{transform:translateY(0);} 50%{transform:translateY(-10px);}}
+.hero h1{font-size:clamp(40px,8vw,86px); font-weight:900; letter-spacing:1px; line-height:1.05; background:linear-gradient(180deg, #fff 10%, var(--gold-bright) 60%, var(--gold-dim) 130%); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; filter:drop-shadow(0 4px 24px rgba(212,175,55,.25));}
+.hero .tagline{margin-top:16px; font-size:17px; color:var(--muted); letter-spacing:.3px;}
+.hero .tagline b{color:var(--gold-bright); font-weight:700;}
+.hero-cta{display:flex; gap:14px; justify-content:center; flex-wrap:wrap; margin-top:36px;}
+
+.scoreboard{display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-top:64px; max-width:920px; margin-inline:auto;}
+.score-box{padding:22px 10px; text-align:center; border-radius:14px;}
+.score-num{font-family:'Orbitron'; font-weight:900; font-size:clamp(26px,4vw,42px); color:var(--gold-bright); text-shadow:0 0 20px rgba(212,175,55,.35);}
+.score-lbl{margin-top:8px; font-size:12.5px; color:var(--muted); letter-spacing:.5px;}
+
+@media(max-width:760px){
+  .navlinks{display:none;}
+  .burger{display:flex;}
+  .scoreboard{grid-template-columns:repeat(2,1fr);}
+}
+.navlinks.mobile-open{display:flex; position:absolute; top:64px; inset-inline:0; background:rgba(9,9,10,.97); flex-direction:column; padding:14px; border-bottom:1px solid var(--border-soft);}
+
+/* ===== forms ===== */
+.auth-shell{min-height:82vh; display:flex; align-items:center; justify-content:center; padding:60px 20px;}
+.auth-card{width:100%; max-width:440px; padding:38px 34px;}
+.auth-card.wide{max-width:640px;}
+.auth-head{text-align:center; margin-bottom:26px;}
+.auth-head .crest{width:52px; height:52px; margin:0 auto 14px; animation:none;}
+.field{margin-bottom:16px;}
+.field label{display:block; font-size:13px; color:var(--muted); margin-bottom:7px; font-weight:600;}
+.field input, .field select, .field textarea{width:100%; padding:12px 14px; background:rgba(255,255,255,.03); border:1px solid var(--border-soft); border-radius:10px; color:var(--text); font-size:14.5px; outline:none; transition:.2s;}
+.field input:focus, .field select:focus, .field textarea:focus{border-color:var(--gold); background:rgba(255,255,255,.05);}
+.field-row{display:grid; grid-template-columns:1fr 1fr; gap:14px;}
+.check-row{display:flex; align-items:center; justify-content:space-between; margin-bottom:18px; font-size:13.5px; color:var(--muted);}
+.check-row label{display:flex; align-items:center; gap:8px; cursor:pointer;}
+.link-gold{color:var(--gold); font-weight:700; cursor:pointer;}
+.link-gold:hover{text-decoration:underline;}
+.foot-note{text-align:center; margin-top:18px; font-size:13.5px; color:var(--muted);}
+.form-msg{margin-top:14px; padding:10px 14px; border-radius:10px; font-size:13.5px; text-align:center;}
+.form-msg.ok{background:rgba(63,167,102,.14); color:#7fd9a1; border:1px solid rgba(63,167,102,.3);}
+.form-msg.err{background:rgba(192,57,43,.14); color:#e8988e; border:1px solid rgba(192,57,43,.3);}
+
+/* ===== grids ===== */
+.grid{display:grid; gap:20px;}
+.grid-4{grid-template-columns:repeat(4,1fr);}
+.grid-3{grid-template-columns:repeat(3,1fr);}
+.grid-2{grid-template-columns:repeat(2,1fr);}
+@media(max-width:900px){.grid-4{grid-template-columns:repeat(2,1fr);} .grid-3{grid-template-columns:repeat(2,1fr);}}
+@media(max-width:600px){.grid-4,.grid-3,.grid-2{grid-template-columns:1fr;}}
+
+/* player card */
+.player-card{padding:22px; text-align:center; position:relative;}
+.player-card .badge-cap{position:absolute; top:14px; inset-inline-start:14px; font-size:10.5px; font-weight:800; padding:3px 9px; border-radius:20px; background:rgba(212,175,55,.16); color:var(--gold-bright); border:1px solid var(--border);}
+.avatar{width:74px; height:74px; border-radius:50%; margin:0 auto 14px; display:flex; align-items:center; justify-content:center; font-family:'Orbitron'; font-weight:700; font-size:22px; color:#0B0B0C; background:linear-gradient(135deg, var(--gold-bright), var(--gold-dim)); border:3px solid rgba(212,175,55,.25);}
+.p-name{font-weight:800; font-size:16px;}
+.p-pos{font-size:12.5px; color:var(--gold); margin-top:3px; letter-spacing:.4px;}
+.p-stats{display:flex; justify-content:center; gap:18px; margin-top:16px; padding-top:16px; border-top:1px solid var(--border-soft);}
+.p-stat{text-align:center;}
+.p-stat b{font-family:'Orbitron'; font-size:17px; display:block; color:var(--text);}
+.p-stat span{font-size:10.5px; color:var(--muted);}
+.ovr-ring{position:absolute; top:14px; inset-inline-end:14px; width:38px; height:38px; border-radius:50%; border:2px solid var(--gold); display:flex; align-items:center; justify-content:center; font-family:'Orbitron'; font-weight:700; font-size:12.5px; color:var(--gold-bright);}
+
+.tag{display:inline-block; padding:3px 11px; border-radius:20px; font-size:11.5px; font-weight:700; letter-spacing:.3px;}
+.tag-green{background:rgba(63,167,102,.15); color:#7fd9a1; border:1px solid rgba(63,167,102,.35);}
+.tag-gold{background:rgba(212,175,55,.15); color:var(--gold-bright); border:1px solid var(--border);}
+.tag-red{background:rgba(192,57,43,.15); color:#e8988e; border:1px solid rgba(192,57,43,.35);}
+.tag-gray{background:rgba(255,255,255,.06); color:var(--muted); border:1px solid rgba(255,255,255,.08);}
+
+/* match card */
+.match-card{padding:20px 24px;}
+.match-top{display:flex; align-items:center; justify-content:space-between; font-size:12px; color:var(--muted); margin-bottom:14px;}
+.match-mid{display:flex; align-items:center; justify-content:space-between; gap:12px;}
+.match-team{flex:1; text-align:center; font-weight:800; font-size:15px;}
+.match-score{font-family:'Orbitron'; font-weight:900; font-size:26px; color:var(--gold-bright); min-width:90px; text-align:center;}
+.match-vs{font-family:'Orbitron'; color:var(--muted); font-size:13px;}
+.match-extra{display:flex; gap:16px; flex-wrap:wrap; margin-top:16px; padding-top:14px; border-top:1px solid var(--border-soft); font-size:12.5px; color:var(--muted);}
+.match-extra b{color:var(--text);}
+
+/* tables */
+.tbl-wrap{overflow-x:auto; border-radius:var(--radius); border:1px solid var(--border-soft);}
+table{width:100%; border-collapse:collapse; min-width:720px;}
+thead th{text-align:start; padding:14px 16px; font-size:12.5px; color:var(--gold); background:rgba(212,175,55,.06); letter-spacing:.4px; cursor:pointer; user-select:none; white-space:nowrap;}
+thead th:hover{color:var(--gold-bright);}
+tbody td{padding:13px 16px; font-size:13.5px; border-top:1px solid var(--border-soft); white-space:nowrap;}
+tbody tr:hover{background:rgba(255,255,255,.02);}
+.search-bar{display:flex; gap:12px; margin-bottom:18px; flex-wrap:wrap;}
+.search-bar input{flex:1; min-width:200px; padding:11px 16px; background:var(--panel); border:1px solid var(--border-soft); border-radius:10px; color:var(--text);}
+.search-bar input:focus{outline:none; border-color:var(--gold);}
+
+/* admin */
+.admin-tabs{display:flex; gap:8px; flex-wrap:wrap; margin-bottom:26px; border-bottom:1px solid var(--border-soft); padding-bottom:14px;}
+.admin-tab{padding:9px 16px; border-radius:9px; font-size:13.5px; font-weight:700; color:var(--muted); background:var(--panel); border:1px solid transparent;}
+.admin-tab.active{color:var(--gold-bright); border-color:var(--border); background:var(--panel-strong);}
+.row-flex{display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap;}
+.mini-list{display:flex; flex-direction:column; gap:10px;}
+.mini-item{display:flex; align-items:center; justify-content:space-between; gap:14px; padding:14px 16px; background:var(--panel); border:1px solid var(--border-soft); border-radius:12px; flex-wrap:wrap;}
+.mini-item .info{font-size:13.5px; color:var(--muted); line-height:1.7;}
+.mini-item .info b{color:var(--text); font-size:14.5px;}
+.mini-actions{display:flex; gap:8px; flex-wrap:wrap;}
+
+/* dashboard */
+.dash-hero{display:flex; gap:26px; align-items:center; flex-wrap:wrap; padding:30px;}
+.dash-avatar{width:96px; height:96px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-family:'Orbitron'; font-weight:800; font-size:30px; color:#0B0B0C; background:linear-gradient(135deg, var(--gold-bright), var(--gold-dim)); border:4px solid rgba(212,175,55,.3); flex-shrink:0;}
+.gauge{width:64px; height:64px; border-radius:50%; background:conic-gradient(var(--gold) calc(var(--pct,70)*1%), rgba(255,255,255,.08) 0); display:flex; align-items:center; justify-content:center;}
+.gauge i{width:52px; height:52px; border-radius:50%; background:var(--bg-alt); display:flex; align-items:center; justify-content:center; font-family:'Orbitron'; font-weight:800; font-size:15px; font-style:normal;}
+
+/* news */
+.news-item{padding:22px; display:flex; gap:16px; align-items:flex-start;}
+.news-icon{width:44px; height:44px; border-radius:12px; background:rgba(212,175,55,.12); border:1px solid var(--border); display:flex; align-items:center; justify-content:center; font-size:19px; flex-shrink:0;}
+.news-date{font-size:11.5px; color:var(--muted); margin-bottom:4px;}
+.news-title{font-weight:800; font-size:16px; margin-bottom:6px;}
+.news-body{font-size:13.5px; color:var(--muted); line-height:1.85;}
+
+/* footer */
+footer{margin-top:auto; border-top:1px solid var(--border-soft); padding:34px 0; text-align:center; color:var(--muted); font-size:13px;}
+footer .fbrand{color:var(--gold-bright); font-weight:800;}
+.social-row{display:flex; gap:14px; justify-content:center; margin-bottom:16px;}
+
+/* toast */
+#toastbox{position:fixed; bottom:24px; left:50%; transform:translateX(-50%); z-index:9999; display:flex; flex-direction:column; gap:10px; align-items:center;}
+.toast{padding:13px 22px; border-radius:12px; background:rgba(15,15,15,.95); border:1px solid var(--border); color:var(--text); font-size:13.5px; font-weight:600; box-shadow:0 10px 30px rgba(0,0,0,.4); animation:toastIn .25s ease;}
+.toast.ok{border-color:rgba(63,167,102,.5);}
+.toast.err{border-color:rgba(192,57,43,.5);}
+@keyframes toastIn{from{opacity:0; transform:translateY(10px);} to{opacity:1; transform:translateY(0);}}
+
+.empty-state{text-align:center; padding:50px 20px; color:var(--muted);}
+.empty-state .ic{font-size:38px; margin-bottom:12px; opacity:.6;}
+
+.divider-gold{height:1px; background:linear-gradient(90deg, transparent, var(--border), transparent); margin:40px 0;}
+
+.fade-in{animation:fadeIn .5s ease;}
+@keyframes fadeIn{from{opacity:0; transform:translateY(14px);} to{opacity:1; transform:translateY(0);}}
+
+.switch{position:relative; width:46px; height:26px; background:rgba(255,255,255,.1); border-radius:20px; border:1px solid var(--border-soft); cursor:pointer; flex-shrink:0;}
+.switch i{position:absolute; top:2px; inset-inline-start:2px; width:20px; height:20px; border-radius:50%; background:var(--muted); transition:.25s;}
+.switch.on{background:rgba(212,175,55,.25); border-color:var(--gold);}
+.switch.on i{inset-inline-start:22px; background:var(--gold-bright);}
+</style>
+</head>
+<body>
+<div id="bgfx"><div class="pitch-lines"></div></div>
+<div id="splash">
+  <svg class="crest" viewBox="0 0 100 100">
+    <polygon points="50,3 90,25 90,68 50,97 10,68 10,25" fill="none" stroke="#D4AF37" stroke-width="3"/>
+    <circle cx="50" cy="46" r="20" fill="none" stroke="#D4AF37" stroke-width="2"/>
+    <text x="50" y="53" text-anchor="middle" font-family="Cinzel" font-size="18" fill="#F2D77E" font-weight="700">FCK</text>
+  </svg>
+  <div class="splash-bar"><i></i></div>
+  <div class="splash-txt" id="splashTxt">FC KOMET</div>
+</div>
+
+<div id="app"></div>
+<div id="toastbox"></div>
+
+<script>
+/* ============================ STATE ============================ */
+const state = {
+  data: null,
+  session: null, // username of logged-in user
+  route: 'home',
+  lang: 'ar',
+  mobileNav: false,
+  adminTab: 'requests',
+  statSearch: '', statSort: 'goals', statDir: 'desc',
+  loaded: false,
+};
+
+const CREST_SVG = `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+  <polygon points="50,3 90,25 90,68 50,97 10,68 10,25" fill="none" stroke="#D4AF37" stroke-width="3"/>
+  <circle cx="50" cy="46" r="20" fill="none" stroke="#D4AF37" stroke-width="2"/>
+  <text x="50" y="53" text-anchor="middle" font-family="Cinzel" font-size="18" fill="#F2D77E" font-weight="700">FCK</text>
+</svg>`;
+
+/* ============================ I18N ============================ */
+const T = {
+  home:{ar:'الرئيسية',en:'Home'}, team:{ar:'الفريق',en:'Team'}, matches:{ar:'المباريات',en:'Matches'},
+  achievements:{ar:'الإنجازات',en:'Achievements'}, stats:{ar:'الإحصائيات',en:'Stats'}, news:{ar:'الأخبار',en:'News'},
+  contact:{ar:'تواصل',en:'Contact'}, login:{ar:'تسجيل الدخول',en:'Login'}, signup:{ar:'إنشاء حساب',en:'Sign up'},
+  dashboard:{ar:'حسابي',en:'Dashboard'}, admin:{ar:'لوحة الإدارة',en:'Admin'}, settings:{ar:'الإعدادات',en:'Settings'},
+  logout:{ar:'تسجيل الخروج',en:'Log out'},
+  join_club:{ar:'الانضمام للنادي',en:'Join the club'}, view_team:{ar:'تشكيل الفريق',en:'Team lineup'},
+  view_stats:{ar:'الإحصائيات',en:'Statistics'},
+  tagline:{ar:'النادي الاحترافي الأول في لعبة Touch Online',en:'The #1 professional club in Touch Online'},
+  players_count:{ar:'اللاعبون',en:'Players'}, titles_count:{ar:'البطولات',en:'Titles'},
+  matches_count:{ar:'المباريات',en:'Matches'}, wins_count:{ar:'الانتصارات',en:'Wins'},
+};
+function L(key){ return (T[key]||{})[state.lang] || key; }
+
+/* ============================ STORAGE ============================ */
+function seedData(){
+  const now = Date.now();
+  return {
+    players:[
+      {id:'p_owner', username:'Khaled_RM', password:'Komet2026', playerName:'خالد', discord:'', age:18, country:'', position:'RM - جناح أيمن', foot:'يمنى', role:'owner', overall:87, goals:0, assists:0, matches:0, trainings:0, warnings:0, yellow:0, red:0, status:'نشط', rank:'محترف', isCaptain:false, isVice:false, lastActive:now},
+      {id:'p_2', username:'Baidri_CAM', password:'1234', playerName:'بيدري', discord:'', age:18, country:'', position:'CAM - صانع ألعاب هجومي', foot:'يمنى', role:'player', overall:91, goals:0, assists:0, matches:0, trainings:0, warnings:0, yellow:0, red:0, status:'نشط', rank:'نخبة', isCaptain:false, isVice:false, lastActive:now},
+      {id:'p_3', username:'Mohsen_CM', password:'1234', playerName:'محسن', discord:'', age:18, country:'', position:'CM - وسط', foot:'يمنى', role:'player', overall:91, goals:0, assists:0, matches:0, trainings:0, warnings:0, yellow:0, red:0, status:'نشط', rank:'نخبة', isCaptain:false, isVice:false, lastActive:now},
+      {id:'p_4', username:'Ahmed_LM', password:'1234', playerName:'احمد', discord:'', age:18, country:'', position:'LM - جناح أيسر', foot:'يسرى', role:'player', overall:91, goals:0, assists:0, matches:0, trainings:0, warnings:0, yellow:0, red:0, status:'نشط', rank:'نخبة', isCaptain:false, isVice:false, lastActive:now},
+      {id:'p_5', username:'Muhannad_CDM', password:'1234', playerName:'مهند', discord:'', age:18, country:'', position:'CDM - وسط دفاعي', foot:'يمنى', role:'player', overall:92, goals:0, assists:0, matches:0, trainings:0, warnings:0, yellow:0, red:0, status:'نشط', rank:'نخبة', isCaptain:false, isVice:false, lastActive:now},
+      {id:'p_6', username:'Mohammed_GK', password:'1234', playerName:'محمد', discord:'', age:18, country:'', position:'GK - حارس مرمى', foot:'يمنى', role:'player', overall:90, goals:0, assists:0, matches:0, trainings:0, warnings:0, yellow:0, red:0, status:'نشط', rank:'نخبة', isCaptain:false, isVice:false, lastActive:now},
+    ],
+    requests:[],
+    matches:[
+      {id:'m_1', opponent:'Shadow United FC', date:'2026-07-25', time:'20:00', type:'upcoming'},
+      {id:'m_2', opponent:'Phoenix Rovers', date:'2026-07-10', time:'19:00', type:'played', scoreUs:4, scoreOpp:1, motm:'Rakan Alsulami', possession:58, shots:14, passAcc:87},
+      {id:'m_3', opponent:'Nova Athletic', date:'2026-06-28', time:'21:00', type:'played', scoreUs:2, scoreOpp:2, motm:'Fahad Alotaibi', possession:49, shots:9, passAcc:81},
+      {id:'m_4', opponent:'Crimson Kings', date:'2026-06-14', time:'20:30', type:'played', scoreUs:3, scoreOpp:0, motm:'Yousef Al-Komet', possession:63, shots:17, passAcc:89},
+    ],
+    achievements:[
+      {id:'a_1', title:'بطولة Touch Online الموسم الشتوي', type:'كأس', date:'2026-02-01', desc:'الفوز بكأس البطولة الشتوية بعد مباراة نهائي مثيرة.'},
+      {id:'a_2', title:'كأس الأندية الودية', type:'كأس', date:'2025-11-15', desc:'التتويج بلقب البطولة الودية بين أفضل 16 ناديًا.'},
+    ],
+    news:[
+      {id:'n_1', title:'انتصار كبير على Phoenix Rovers', body:'حقق فريقنا فوزًا ساحقًا بنتيجة 4-1 في مباراة قوية أظهر فيها اللاعبون مستوى رائعًا.', date:now-86400000, cat:'نتائج'},
+      {id:'n_2', title:'انضمام لاعب جديد للتشكيلة', body:'يسر إدارة النادي الإعلان عن انضمام لاعب واعد لتعزيز خط الوسط.', date:now-2*86400000, cat:'انتقالات'},
+      {id:'n_3', title:'موعد التدريب القادم', body:'التدريب القادم سيكون يوم الخميس الساعة 9 مساءً، الحضور إلزامي لجميع اللاعبين الأساسيين.', date:now-4*86400000, cat:'تدريبات'},
+    ],
+    messages:[],
+    settingsMeta:{titlesCount:2, webhookUrl:''},
+  };
+}
+
+async function loadAll(){
+  try{
+    const r = await window.storage.get('club_data', true);
+    state.data = r ? JSON.parse(r.value) : seedData();
+  }catch(e){ state.data = seedData(); }
+  if(!state.data || !state.data.players){ state.data = seedData(); }
+  if(!state.data.settingsMeta) state.data.settingsMeta = {titlesCount:2, webhookUrl:''};
+  if(state.data.settingsMeta.webhookUrl===undefined) state.data.settingsMeta.webhookUrl='';
+  if(!state.data.messages) state.data.messages = [];
+  try{
+    const s = await window.storage.get('session', false);
+    state.session = s ? s.value : null;
+  }catch(e){ state.session = null; }
+}
+async function saveData(){
+  try{ await window.storage.set('club_data', JSON.stringify(state.data), true); }
+  catch(e){ toast('تعذر الحفظ، حاول مجددًا', 'err'); }
+}
+async function saveSession(username){
+  state.session = username || null;
+  try{ await window.storage.set('session', username || '', false); }catch(e){}
+}
+
+function currentUser(){ return state.data.players.find(p=>p.username===state.session) || null; }
+function isStaff(u){ return u && (u.role==='owner' || u.role==='admin'); }
+
+/* ============================ HELPERS ============================ */
+function uid(pfx){ return pfx+'_'+Math.random().toString(36).slice(2,9); }
+function toast(msg, type){
+  const box=document.getElementById('toastbox');
+  const el=document.createElement('div');
+  el.className='toast '+(type||'');
+  el.textContent=msg;
+  box.appendChild(el);
+  setTimeout(()=>{ el.style.opacity='0'; el.style.transition='.3s'; setTimeout(()=>el.remove(),300); }, 2600);
+}
+function fmtDate(d){
+  const dt = typeof d==='number' ? new Date(d) : new Date(d);
+  return dt.toLocaleDateString(state.lang==='ar'?'ar-EG':'en-GB', {year:'numeric',month:'short',day:'numeric'});
+}
+function initials(name){
+  return (name||'?').trim().split(' ').slice(0,2).map(s=>s[0]).join('').toUpperCase();
+}
+function esc(s){ return (s===undefined||s===null) ? '' : String(s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+function navigate(route){
+  if((route==='dashboard'||route==='admin') && !state.session){ route='login'; }
+  state.route = route; state.mobileNav=false;
+  render();
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+window.navigate = navigate;
+
+/* ============================ RENDER: SHELL ============================ */
+function render(){
+  document.body.className = state.lang==='en' ? 'lang-en' : '';
+  document.documentElement.dir = state.lang==='ar' ? 'rtl' : 'ltr';
+  const app = document.getElementById('app');
+  app.innerHTML = navbar() + `<div class="fade-in">${renderRoute()}</div>` + footerHtml();
+}
+
+function navbar(){
+  const u = currentUser();
+  const links = [['home','الرئيسية'],['team','الفريق'],['matches','المباريات'],['achievements','الإنجازات'],['stats','الإحصائيات'],['news','الأخبار'],['contact','تواصل']];
+  const linksHtml = links.map(([r])=>`<a href="javascript:void(0)" onclick="navigate('${r}')" class="${state.route===r?'active':''}">${L(r)}</a>`).join('');
+  return `
+  <nav class="topbar">
+    <div class="brand" onclick="navigate('home')">
+      <svg viewBox="0 0 100 100">${CREST_SVG.replace(/<svg[^>]*>|<\/svg>/g,'')}</svg>
+      <div class="brand-name">FC <b>Komet</b></div>
+    </div>
+    <div class="navlinks ${state.mobileNav?'mobile-open':''}">${linksHtml}
+      <div style="display:flex;gap:8px;margin-top:10px;" class="mobile-only">${authButtons(u)}</div>
+    </div>
+    <div class="nav-actions">
+      <button class="icon-btn" title="Language" onclick="toggleLang()">${state.lang==='ar'?'EN':'AR'}</button>
+      ${u?`<button class="icon-btn" title="${L('settings')}" onclick="navigate('settings')">⚙️</button>`:''}
+      <div style="display:flex;gap:8px;" class="desktop-only">${authButtons(u)}</div>
+      <button class="icon-btn burger" onclick="state.mobileNav=!state.mobileNav; render();">☰</button>
+    </div>
+  </nav>`;
+}
+function authButtons(u){
+  if(!u){
+    return `<button class="btn btn-ghost btn-sm" onclick="navigate('login')">${L('login')}</button>
+    <button class="btn btn-gold btn-sm" onclick="navigate('signup')">${L('join_club')}</button>`;
+  }
+  return `<button class="btn btn-ghost btn-sm" onclick="navigate('dashboard')">👤 ${esc(u.playerName.split(' ')[0])}</button>
+  ${isStaff(u)?`<button class="btn btn-gold btn-sm" onclick="navigate('admin')">🛡 ${L('admin')}</button>`:''}`;
+}
+function toggleLang(){ state.lang = state.lang==='ar' ? 'en' : 'ar'; render(); }
+window.toggleLang = toggleLang;
+
+function footerHtml(){
+  return `<footer>
+    <div class="wrap">
+      <svg viewBox="0 0 100 100" style="width:40px;height:40px;margin-bottom:14px;">${CREST_SVG.replace(/<svg[^>]*>|<\/svg>/g,'')}</svg>
+      <div class="social-row">
+        <a class="icon-btn" href="javascript:void(0)" onclick="navigate('contact')">💬</a>
+        <a class="icon-btn" href="javascript:void(0)" onclick="navigate('contact')">🎮</a>
+        <a class="icon-btn" href="javascript:void(0)" onclick="navigate('news')">📰</a>
+      </div>
+      <div><span class="fbrand">FC Komet</span> · ${state.lang==='ar'?'نادٍ غير رسمي في لعبة Touch Online على منصة Roblox':'An unofficial club in Touch Online on Roblox'}</div>
+      <div style="margin-top:6px; opacity:.6;">© 2026 FC Komet — ${state.lang==='ar'?'جميع الحقوق محفوظة':'All rights reserved'}</div>
+    </div>
+  </footer>`;
+}
+
+/* ============================ ROUTER ============================ */
+function renderRoute(){
+  switch(state.route){
+    case 'home': return viewHome();
+    case 'login': return viewLogin();
+    case 'signup': return viewSignup();
+    case 'dashboard': return viewDashboard();
+    case 'admin': return viewAdmin();
+    case 'team': return viewTeam();
+    case 'matches': return viewMatches();
+    case 'achievements': return viewAchievements();
+    case 'stats': return viewStats();
+    case 'news': return viewNews();
+    case 'contact': return viewContact();
+    case 'settings': return viewSettings();
+    default: return viewHome();
+  }
+}
+
+/* ============================ HOME ============================ */
+function viewHome(){
+  const d = state.data;
+  const wins = d.matches.filter(m=>m.type==='played' && m.scoreUs>m.scoreOpp).length;
+  const played = d.matches.filter(m=>m.type==='played').length;
+  const stats = [
+    [d.players.length, L('players_count')],
+    [d.settingsMeta.titlesCount, L('titles_count')],
+    [played, L('matches_count')],
+    [wins, L('wins_count')],
+  ];
+  return `
+  <section class="hero">
+    <div class="hero-glow"></div><div class="hero-flare"></div>
+    <div style="position:relative;z-index:2;">
+      <svg class="hero-crest" viewBox="0 0 100 100">${CREST_SVG.replace(/<svg[^>]*>|<\/svg>/g,'')}</svg>
+      <h1>${state.lang==='ar'?'𝐅𝐂 𝐊𝐨𝐦𝐞𝐭':'FC KOMET'}</h1>
+      <div class="tagline">${L('tagline')}</div>
+      <div class="hero-cta">
+        <button class="btn btn-gold" onclick="navigate('signup')">⚽ ${L('join_club')}</button>
+        <button class="btn btn-ghost" onclick="navigate('login')">🔐 ${L('login')}</button>
+        <button class="btn btn-ghost" onclick="navigate('team')">👥 ${L('view_team')}</button>
+        <button class="btn btn-ghost" onclick="navigate('stats')">📊 ${L('view_stats')}</button>
+      </div>
+      <div class="scoreboard">
+        ${stats.map(([n,l])=>`<div class="card score-box glow-hover"><div class="score-num" data-count="${n}">0</div><div class="score-lbl">${l}</div></div>`).join('')}
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="eyebrow">${state.lang==='ar'?'آخر الأخبار':'Latest news'}</div>
+      <div class="section-title">${state.lang==='ar'?'كل جديد عن النادي':'Whatʼs new at the club'}</div>
+      <div class="grid grid-3">
+        ${d.news.slice(0,3).map(n=>newsCard(n)).join('')}
+      </div>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:0;">
+    <div class="wrap">
+      <div class="eyebrow">${state.lang==='ar'?'التشكيلة الأساسية':'Star lineup'}</div>
+      <div class="section-title">${state.lang==='ar'?'نجوم الفريق':'Club stars'}</div>
+      <div class="grid grid-4">
+        ${d.players.slice(0,4).map(p=>playerCard(p)).join('')}
+      </div>
+    </div>
+  </section>
+  `;
+}
+
+/* ============================ AUTH ============================ */
+function viewLogin(){
+  if(state.session){ return dashRedirect(); }
+  return `<section class="auth-shell"><div class="card auth-card fade-in">
+    <div class="auth-head">
+      <svg class="crest" viewBox="0 0 100 100">${CREST_SVG.replace(/<svg[^>]*>|<\/svg>/g,'')}</svg>
+      <h2>${L('login')}</h2>
+      <div style="color:var(--muted); font-size:13.5px; margin-top:6px;">${state.lang==='ar'?'سجّل دخولك لمتابعة إحصائياتك':'Sign in to track your stats'}</div>
+    </div>
+    <div class="field"><label>${state.lang==='ar'?'اسم المستخدم':'Username'}</label><input id="li-user" placeholder="Username"></div>
+    <div class="field"><label>${state.lang==='ar'?'كلمة المرور':'Password'}</label><input id="li-pass" type="password" placeholder="••••••••"></div>
+    <div class="check-row">
+      <label><input type="checkbox" id="li-remember"> ${state.lang==='ar'?'تذكرني':'Remember me'}</label>
+      <span class="link-gold" onclick="toast('${state.lang==='ar'?'تواصل مع الإدارة عبر ديسكورد لاستعادة كلمة المرور':'Contact the club Discord to reset your password'}')">${state.lang==='ar'?'نسيت كلمة المرور؟':'Forgot password?'}</span>
+    </div>
+    <button class="btn btn-gold btn-block" onclick="doLogin()">${L('login')}</button>
+    <div id="login-msg"></div>
+    <div class="foot-note">${state.lang==='ar'?'ليس لديك حساب؟':"Don't have an account?"} <span class="link-gold" onclick="navigate('signup')">${L('signup')}</span></div>
+    <div class="foot-note" style="opacity:.55; margin-top:10px;">${state.lang==='ar'?'تجربة: Khaled_RM / Komet2026':'Try: Khaled_RM / Komet2026'}</div>
+  </div></section>`;
+}
+function dashRedirect(){ setTimeout(()=>navigate('dashboard'),0); return `<div class="section"></div>`; }
+
+async function doLogin(){
+  const u=document.getElementById('li-user').value.trim();
+  const p=document.getElementById('li-pass').value;
+  const msg=document.getElementById('login-msg');
+  const player = state.data.players.find(pl=>pl.username.toLowerCase()===u.toLowerCase() && pl.password===p);
+  if(!player){
+    msg.innerHTML = `<div class="form-msg err">${state.lang==='ar'?'اسم المستخدم أو كلمة المرور غير صحيحة':'Incorrect username or password'}</div>`;
+    return;
+  }
+  player.lastActive = Date.now();
+  await saveSession(player.username);
+  await saveData();
+  toast(state.lang==='ar'?`أهلًا بعودتك، ${player.playerName}`:`Welcome back, ${player.playerName}`, 'ok');
+  navigate('dashboard');
+}
+window.doLogin = doLogin;
+
+function viewSignup(){
+  return `<section class="auth-shell"><div class="card auth-card wide fade-in">
+    <div class="auth-head">
+      <svg class="crest" viewBox="0 0 100 100">${CREST_SVG.replace(/<svg[^>]*>|<\/svg>/g,'')}</svg>
+      <h2>${L('signup')}</h2>
+      <div style="color:var(--muted); font-size:13.5px; margin-top:6px;">${state.lang==='ar'?'انضم إلى FC Komet وابدأ مسيرتك':'Join FC Komet and start your journey'}</div>
+    </div>
+    <div class="field-row">
+      <div class="field"><label>${state.lang==='ar'?'اسم المستخدم':'Username'}</label><input id="su-username" placeholder="Username"></div>
+      <div class="field"><label>${state.lang==='ar'?'اسم اللاعب':'Player name'}</label><input id="su-playername" placeholder="In-game name"></div>
+    </div>
+    <div class="field-row">
+      <div class="field"><label>${state.lang==='ar'?'اسم ديسكورد':'Discord tag'}</label><input id="su-discord" placeholder="user#0000"></div>
+      <div class="field"><label>${state.lang==='ar'?'العمر':'Age'}</label><input id="su-age" type="number" placeholder="16"></div>
+    </div>
+    <div class="field-row">
+      <div class="field"><label>${state.lang==='ar'?'الدولة':'Country'}</label><input id="su-country" placeholder="السعودية"></div>
+      <div class="field"><label>${state.lang==='ar'?'مركز اللاعب':'Position'}</label>
+        <select id="su-position">
+          <option>حارس مرمى</option><option>مدافع</option><option>وسط</option><option>صانع ألعاب</option><option>جناح</option><option>مهاجم</option>
+        </select>
+      </div>
+    </div>
+    <div class="field-row">
+      <div class="field"><label>${state.lang==='ar'?'القدم المفضلة':'Preferred foot'}</label>
+        <select id="su-foot"><option>يمنى</option><option>يسرى</option><option>كلتاهما</option></select>
+      </div>
+      <div class="field"></div>
+    </div>
+    <div class="field-row">
+      <div class="field"><label>${state.lang==='ar'?'كلمة المرور':'Password'}</label><input id="su-password" type="password"></div>
+      <div class="field"><label>${state.lang==='ar'?'تأكيد كلمة المرور':'Confirm password'}</label><input id="su-confirm" type="password"></div>
+    </div>
+    <button class="btn btn-gold btn-block" onclick="doSignup()">${state.lang==='ar'?'إرسال الطلب':'Submit request'}</button>
+    <div id="signup-msg"></div>
+    <div class="foot-note">${state.lang==='ar'?'لديك حساب بالفعل؟':'Already have an account?'} <span class="link-gold" onclick="navigate('login')">${L('login')}</span></div>
+  </div></section>`;
+}
+async function doSignup(){
+  const g=id=>document.getElementById(id).value.trim();
+  const username=g('su-username'), playerName=g('su-playername'), discord=g('su-discord'), age=g('su-age'),
+        country=g('su-country'), position=document.getElementById('su-position').value, foot=document.getElementById('su-foot').value,
+        pass=g('su-password'), conf=g('su-confirm');
+  const msg=document.getElementById('signup-msg');
+  if(!username||!playerName||!pass){ msg.innerHTML=`<div class="form-msg err">${state.lang==='ar'?'الرجاء تعبئة الحقول الأساسية':'Please fill in the required fields'}</div>`; return; }
+  if(pass!==conf){ msg.innerHTML=`<div class="form-msg err">${state.lang==='ar'?'كلمتا المرور غير متطابقتين':'Passwords do not match'}</div>`; return; }
+  const exists = state.data.players.some(p=>p.username.toLowerCase()===username.toLowerCase()) || state.data.requests.some(r=>r.username.toLowerCase()===username.toLowerCase());
+  if(exists){ msg.innerHTML=`<div class="form-msg err">${state.lang==='ar'?'اسم المستخدم مستخدم بالفعل':'Username already taken'}</div>`; return; }
+  const newReq = {id:uid('r'), username, playerName, discord, age:Number(age)||0, country, position, foot, password:pass, status:'pending', date:Date.now()};
+  state.data.requests.push(newReq);
+  await saveData();
+  notifyNewRequest(newReq);
+  msg.innerHTML=`<div class="form-msg ok">${state.lang==='ar'?'تم إرسال طلبك بنجاح! سيتم مراجعته من قبل الإدارة قريبًا.':'Your request has been submitted! The staff will review it soon.'}</div>`;
+  toast(state.lang==='ar'?'تم إرسال الطلب':'Request submitted', 'ok');
+  setTimeout(()=>navigate('login'), 1800);
+}
+window.doSignup = doSignup;
+
+/* ============================ DASHBOARD ============================ */
+function viewDashboard(){
+  const u = currentUser();
+  if(!u){ navigate('login'); return ''; }
+  const roleLabel = u.role==='owner' ? (state.lang==='ar'?'مالك النادي':'Club Owner') : u.role==='admin' ? (state.lang==='ar'?'إداري':'Admin') : (state.lang==='ar'?'لاعب':'Player');
+  const stats = [
+    [u.goals, state.lang==='ar'?'الأهداف':'Goals'],
+    [u.assists, state.lang==='ar'?'الأسيست':'Assists'],
+    [u.matches, state.lang==='ar'?'المباريات':'Matches'],
+    [u.trainings, state.lang==='ar'?'التدريبات':'Trainings'],
+    [u.warnings, state.lang==='ar'?'الإنذارات':'Warnings'],
+  ];
+  return `<section class="section">
+    <div class="wrap">
+      <div class="card dash-hero fade-in">
+        <div class="dash-avatar">${initials(u.playerName)}</div>
+        <div style="flex:1; min-width:220px;">
+          <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+            <h2 style="font-size:24px;">${esc(u.playerName)}</h2>
+            ${u.isCaptain?`<span class="tag tag-gold">© ${state.lang==='ar'?'كابتن':'Captain'}</span>`:''}
+            ${u.isVice?`<span class="tag tag-gray">${state.lang==='ar'?'نائب الكابتن':'Vice-captain'}</span>`:''}
+          </div>
+          <div style="color:var(--muted); margin-top:6px; font-size:13.5px;">@${esc(u.username)} · ${esc(u.position)} · ${roleLabel}</div>
+          <div style="display:flex; gap:10px; margin-top:14px; flex-wrap:wrap;">
+            <span class="tag ${u.status==='نشط'?'tag-green':u.status==='إصابة'?'tag-red':'tag-gray'}">${esc(u.status)}</span>
+            <span class="tag tag-gold">⭐ ${esc(u.rank)}</span>
+          </div>
+        </div>
+        <div style="text-align:center;">
+          <div class="gauge" style="--pct:${u.overall}"><i>${u.overall}</i></div>
+          <div style="font-size:11px; color:var(--muted); margin-top:6px;">OVERALL</div>
+        </div>
+        <button class="btn btn-ghost btn-sm" onclick="doLogout()">${L('logout')}</button>
+      </div>
+
+      <div class="grid grid-4" style="margin-top:24px;">
+        ${stats.map(([n,l])=>`<div class="card card-pad" style="text-align:center;"><div class="num" style="font-size:30px; color:var(--gold-bright); font-weight:800;">${n}</div><div style="font-size:12px; color:var(--muted); margin-top:6px;">${l}</div></div>`).join('')}
+      </div>
+
+      <div class="grid grid-2" style="margin-top:24px;">
+        <div class="card card-pad">
+          <h3 style="margin-bottom:14px;">${state.lang==='ar'?'معلومات إضافية':'More info'}</h3>
+          <div class="mini-list">
+            <div class="mini-item"><span>${state.lang==='ar'?'الدولة':'Country'}</span><b>${esc(u.country)}</b></div>
+            <div class="mini-item"><span>${state.lang==='ar'?'العمر':'Age'}</span><b>${esc(u.age)}</b></div>
+            <div class="mini-item"><span>${state.lang==='ar'?'القدم المفضلة':'Preferred foot'}</span><b>${esc(u.foot)}</b></div>
+            <div class="mini-item"><span>${state.lang==='ar'?'ديسكورد':'Discord'}</span><b>${esc(u.discord)}</b></div>
+            <div class="mini-item"><span>${state.lang==='ar'?'آخر نشاط':'Last active'}</span><b>${fmtDate(u.lastActive)}</b></div>
+          </div>
+        </div>
+        <div class="card card-pad">
+          <h3 style="margin-bottom:14px;">${state.lang==='ar'?'البطاقات':'Cards'}</h3>
+          <div class="mini-list">
+            <div class="mini-item"><span>🟨 ${state.lang==='ar'?'صفراء':'Yellow'}</span><b>${u.yellow}</b></div>
+            <div class="mini-item"><span>🟥 ${state.lang==='ar'?'حمراء':'Red'}</span><b>${u.red}</b></div>
+            <div class="mini-item"><span>⚠️ ${state.lang==='ar'?'إنذارات إدارية':'Admin warnings'}</span><b>${u.warnings}</b></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>`;
+}
+async function doLogout(){
+  await saveSession(null);
+  toast(state.lang==='ar'?'تم تسجيل الخروج':'Logged out', 'ok');
+  navigate('home');
+}
+window.doLogout = doLogout;
+
+/* ============================ ADMIN ============================ */
+function viewAdmin(){
+  const u = currentUser();
+  if(!u || !isStaff(u)){ return `<section class="section"><div class="wrap empty-state"><div class="ic">🔒</div><div>${state.lang==='ar'?'هذه الصفحة مخصصة للإدارة فقط':'Staff access only'}</div></div></section>`; }
+  const tabs = [['requests', state.lang==='ar'?'طلبات الانضمام':'Join requests'],['players', state.lang==='ar'?'اللاعبون':'Players'],['matches', state.lang==='ar'?'المباريات':'Matches'],['news', state.lang==='ar'?'الأخبار':'News'],['messages', state.lang==='ar'?'الرسائل':'Messages'],['webhook', state.lang==='ar'?'إشعارات ديسكورد':'Discord alerts']];
+  return `<section class="section">
+    <div class="wrap">
+      <div class="eyebrow">🛡 ${L('admin')}</div>
+      <div class="section-title">${state.lang==='ar'?'مرحبًا،':'Welcome,'} ${esc(u.playerName)}</div>
+      <div class="admin-tabs">
+        ${tabs.map(([k,l])=>`<div class="admin-tab ${state.adminTab===k?'active':''}" onclick="setAdminTab('${k}')">${l}${k==='requests'&&state.data.requests.length?` (${state.data.requests.length})`:''}</div>`).join('')}
+      </div>
+      <div id="admin-content">${adminContent(state.adminTab, u)}</div>
+    </div>
+  </section>`;
+}
+function setAdminTab(t){ state.adminTab=t; render(); }
+window.setAdminTab = setAdminTab;
+
+function adminContent(tab, u){
+  const d = state.data;
+  if(tab==='requests'){
+    if(!d.requests.length) return emptyBlock(state.lang==='ar'?'لا توجد طلبات انضمام حاليًا':'No pending requests');
+    return `<div class="mini-list">${d.requests.map(r=>`
+      <div class="mini-item">
+        <div class="info"><b>${esc(r.playerName)}</b> — @${esc(r.username)}<br>${esc(r.position)} · ${esc(r.country)} · ${esc(r.age)} ${state.lang==='ar'?'سنة':'yo'} · Discord: ${esc(r.discord)}</div>
+        <div class="mini-actions">
+          <button class="btn btn-gold btn-sm" onclick="approveRequest('${r.id}')">✔ ${state.lang==='ar'?'قبول':'Approve'}</button>
+          <button class="btn btn-danger btn-sm" onclick="rejectRequest('${r.id}')">✘ ${state.lang==='ar'?'رفض':'Reject'}</button>
+        </div>
+      </div>`).join('')}</div>`;
+  }
+  if(tab==='players'){
+    return `
+      <div class="row-flex" style="margin-bottom:18px;">
+        <div style="color:var(--muted); font-size:13.5px;">${d.players.length} ${state.lang==='ar'?'لاعبًا مسجلًا':'registered players'}</div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-ghost btn-sm" onclick="importImageSquad()">📥 ${state.lang==='ar'?'استيراد التشكيلة الجديدة':'Import new lineup'}</button>
+          <button class="btn btn-gold btn-sm" onclick="openAddPlayer()">+ ${state.lang==='ar'?'إضافة لاعب':'Add player'}</button>
+        </div>
+      </div>
+      <div id="add-player-form"></div>
+      <div class="mini-list">${d.players.map(p=>`
+        <div class="mini-item" id="prow-${p.id}" style="flex-direction:column; align-items:stretch;">
+          <div class="row-flex" style="width:100%;">
+            <div class="info"><b>${esc(p.playerName)}</b> — @${esc(p.username)} · ${esc(p.position)} · OVR ${p.overall}<br>
+            ${state.lang==='ar'?'الدور':'Role'}: ${roleLabelStr(p.role)} ${p.isCaptain?' · © '+(state.lang==='ar'?'كابتن':'Captain'):''} ${p.isVice?' · '+(state.lang==='ar'?'نائب':'Vice'):''}</div>
+            <div class="mini-actions">
+              <button class="btn btn-ghost btn-sm" onclick="toggleEditPlayer('${p.id}')">✏️ ${state.lang==='ar'?'تعديل':'Edit'}</button>
+              ${p.role!=='owner'?`<button class="btn btn-ghost btn-sm" onclick="promotePlayer('${p.id}')">${p.role==='admin'?(state.lang==='ar'?'تنزيل رتبة':'Demote'):(state.lang==='ar'?'ترقية لإداري':'Promote to admin')}</button>`:''}
+              <button class="btn btn-ghost btn-sm" onclick="toggleCaptain('${p.id}','cap')">© ${state.lang==='ar'?'كابتن':'Captain'}</button>
+              <button class="btn btn-ghost btn-sm" onclick="toggleCaptain('${p.id}','vice')">${state.lang==='ar'?'نائب':'Vice'}</button>
+              <button class="btn btn-ghost btn-sm" onclick="warnPlayer('${p.id}')">⚠️ ${state.lang==='ar'?'إنذار':'Warn'}</button>
+              ${p.role!=='owner'?`<button class="btn btn-danger btn-sm" onclick="deletePlayer('${p.id}')">🗑 ${state.lang==='ar'?'حذف':'Remove'}</button>`:''}
+            </div>
+          </div>
+          <div id="edit-form-${p.id}"></div>
+        </div>`).join('')}</div>`;
+  }
+  if(tab==='matches'){
+    return `
+      <div class="row-flex" style="margin-bottom:18px;">
+        <div style="color:var(--muted); font-size:13.5px;">${d.matches.length} ${state.lang==='ar'?'مباراة':'matches'}</div>
+        <button class="btn btn-gold btn-sm" onclick="openAddMatch()">+ ${state.lang==='ar'?'إضافة مباراة':'Add match'}</button>
+      </div>
+      <div id="add-match-form"></div>
+      <div class="mini-list">${d.matches.map(m=>`
+        <div class="mini-item">
+          <div class="info"><b>FC Komet ${m.type==='played'?(m.scoreUs+' - '+m.scoreOpp):'vs'} ${esc(m.opponent)}</b><br>${fmtDate(m.date)} · ${esc(m.time||'')} · ${m.type==='upcoming'?(state.lang==='ar'?'قادمة':'Upcoming'):(state.lang==='ar'?'انتهت':'Played')}</div>
+          <div class="mini-actions">
+            ${m.type==='upcoming'?`<button class="btn btn-gold btn-sm" onclick="openResultForm('${m.id}')">${state.lang==='ar'?'إدخال النتيجة':'Enter result'}</button>`:''}
+            <button class="btn btn-danger btn-sm" onclick="deleteMatch('${m.id}')">🗑</button>
+          </div>
+        </div>`).join('')}</div>
+      <div id="result-form"></div>`;
+  }
+  if(tab==='news'){
+    return `
+      <div class="card card-pad" style="margin-bottom:20px;">
+        <h3 style="margin-bottom:14px;">${state.lang==='ar'?'نشر خبر / إعلان':'Post news / announcement'}</h3>
+        <div class="field"><label>${state.lang==='ar'?'العنوان':'Title'}</label><input id="nw-title"></div>
+        <div class="field"><label>${state.lang==='ar'?'المحتوى':'Content'}</label><textarea id="nw-body" rows="3"></textarea></div>
+        <div class="field"><label>${state.lang==='ar'?'التصنيف':'Category'}</label>
+          <select id="nw-cat"><option>إعلان</option><option>نتائج</option><option>انتقالات</option><option>تدريبات</option></select>
+        </div>
+        <button class="btn btn-gold" onclick="postNews()">📢 ${state.lang==='ar'?'نشر':'Publish'}</button>
+      </div>
+      <div class="mini-list">${d.news.map(n=>`
+        <div class="mini-item"><div class="info"><b>${esc(n.title)}</b><br>${fmtDate(n.date)} · ${esc(n.cat)}</div>
+        <button class="btn btn-danger btn-sm" onclick="deleteNews('${n.id}')">🗑</button></div>`).join('')}</div>`;
+  }
+  if(tab==='messages'){
+    if(!d.messages.length) return emptyBlock(state.lang==='ar'?'لا توجد رسائل تواصل':'No contact messages yet');
+    return `<div class="mini-list">${d.messages.slice().reverse().map(m=>`
+      <div class="mini-item"><div class="info"><b>${esc(m.name)}</b> — ${esc(m.email||'')}<br>${esc(m.text)}<br><span style="opacity:.6">${fmtDate(m.date)}</span></div></div>`).join('')}</div>`;
+  }
+  if(tab==='webhook'){
+    const wh = d.settingsMeta.webhookUrl || '';
+    return `
+      <div class="card card-pad" style="margin-bottom:20px;">
+        <h3 style="margin-bottom:8px;">🔔 ${state.lang==='ar'?'إرسال طلبات الانضمام إلى ديسكورد':'Send join requests to Discord'}</h3>
+        <p style="color:var(--muted); font-size:13px; line-height:1.9; margin-bottom:18px;">
+          ${state.lang==='ar'
+            ? 'أنشئ روم خاص في سيرفر الديسكورد، ثم من إعدادات الروم اذهب إلى Integrations ← Webhooks ← New Webhook، وانسخ رابط الـ Webhook والصقه هنا. بعدها كل طلب انضمام جديد سيصل تلقائيًا كرسالة في ذلك الروم.'
+            : 'Create a private channel in your Discord server, then go to Channel Settings → Integrations → Webhooks → New Webhook, copy the Webhook URL and paste it below. Every new join request will then be posted there automatically.'}
+        </p>
+        <div class="field"><label>Discord Webhook URL</label><input id="wh-url" placeholder="https://discord.com/api/webhooks/..." value="${esc(wh)}"></div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button class="btn btn-gold btn-sm" onclick="saveWebhook()">💾 ${state.lang==='ar'?'حفظ':'Save'}</button>
+          <button class="btn btn-ghost btn-sm" onclick="testWebhook()">📨 ${state.lang==='ar'?'إرسال رسالة تجريبية':'Send test message'}</button>
+          ${wh?`<button class="btn btn-danger btn-sm" onclick="clearWebhook()">🗑 ${state.lang==='ar'?'إزالة الربط':'Disconnect'}</button>`:''}
+        </div>
+        <div id="wh-msg"></div>
+      </div>
+      <div class="mini-item" style="font-size:13px; color:var(--muted);">
+        ${wh ? '🟢 '+(state.lang==='ar'?'الربط مفعّل حاليًا':'Currently connected') : '⚪ '+(state.lang==='ar'?'لا يوجد ربط حاليًا':'Not connected yet')}
+      </div>`;
+  }
+  return '';
+}
+function roleLabelStr(r){ return r==='owner'?(state.lang==='ar'?'مالك':'Owner'):r==='admin'?(state.lang==='ar'?'إداري':'Admin'):(state.lang==='ar'?'لاعب':'Player'); }
+function emptyBlock(txt){ return `<div class="empty-state"><div class="ic">📭</div><div>${txt}</div></div>`; }
+
+async function approveRequest(id){
+  const idx = state.data.requests.findIndex(r=>r.id===id);
+  if(idx<0) return;
+  const r = state.data.requests[idx];
+  state.data.players.push({id:uid('p'), username:r.username, password:r.password, playerName:r.playerName, discord:r.discord, age:r.age, country:r.country, position:r.position, foot:r.foot, role:'player', overall:65, goals:0, assists:0, matches:0, trainings:0, warnings:0, yellow:0, red:0, status:'نشط', rank:'مبتدئ', isCaptain:false, isVice:false, lastActive:Date.now()});
+  state.data.requests.splice(idx,1);
+  await saveData(); toast(state.lang==='ar'?'تم قبول اللاعب':'Player approved','ok'); render();
+}
+async function rejectRequest(id){
+  state.data.requests = state.data.requests.filter(r=>r.id!==id);
+  await saveData(); toast(state.lang==='ar'?'تم رفض الطلب':'Request rejected'); render();
+}
+window.approveRequest=approveRequest; window.rejectRequest=rejectRequest;
+
+function openAddPlayer(){
+  document.getElementById('add-player-form').innerHTML = `
+  <div class="card card-pad" style="margin-bottom:16px;">
+    <div class="field-row">
+      <div class="field"><label>${state.lang==='ar'?'اسم المستخدم':'Username'}</label><input id="ap-user"></div>
+      <div class="field"><label>${state.lang==='ar'?'اسم اللاعب':'Player name'}</label><input id="ap-name"></div>
+    </div>
+    <div class="field-row">
+      <div class="field"><label>${state.lang==='ar'?'المركز':'Position'}</label><input id="ap-pos" value="مهاجم"></div>
+      <div class="field"><label>OVR</label><input id="ap-ovr" type="number" value="70"></div>
+    </div>
+    <div class="field"><label>${state.lang==='ar'?'كلمة مرور مؤقتة':'Temp password'}</label><input id="ap-pass" value="1234"></div>
+    <button class="btn btn-gold btn-sm" onclick="addPlayer()">${state.lang==='ar'?'إضافة':'Add'}</button>
+  </div>`;
+}
+window.openAddPlayer = openAddPlayer;
+async function addPlayer(){
+  const g=id=>document.getElementById(id).value;
+  const username=g('ap-user').trim(), playerName=g('ap-name').trim();
+  if(!username||!playerName){ toast(state.lang==='ar'?'أكمل الحقول':'Fill the fields','err'); return; }
+  state.data.players.push({id:uid('p'), username, password:g('ap-pass')||'1234', playerName, discord:'', age:16, country:'', position:g('ap-pos'), foot:'يمنى', role:'player', overall:Number(g('ap-ovr'))||65, goals:0, assists:0, matches:0, trainings:0, warnings:0, yellow:0, red:0, status:'نشط', rank:'مبتدئ', isCaptain:false, isVice:false, lastActive:Date.now()});
+  await saveData(); toast(state.lang==='ar'?'تمت إضافة اللاعب':'Player added','ok'); render();
+}
+window.addPlayer = addPlayer;
+
+async function deletePlayer(id){
+  state.data.players = state.data.players.filter(p=>p.id!==id);
+  await saveData(); toast(state.lang==='ar'?'تم حذف اللاعب':'Player removed'); render();
+}
+async function promotePlayer(id){
+  const p = state.data.players.find(p=>p.id===id); if(!p) return;
+  p.role = p.role==='admin' ? 'player' : 'admin';
+  await saveData(); toast(state.lang==='ar'?'تم تحديث الرتبة':'Role updated','ok'); render();
+}
+async function toggleCaptain(id, kind){
+  const p = state.data.players.find(p=>p.id===id); if(!p) return;
+  if(kind==='cap'){ state.data.players.forEach(pl=>pl.isCaptain=false); p.isCaptain=!p.isCaptain; }
+  else { state.data.players.forEach(pl=>pl.isVice=false); p.isVice=!p.isVice; }
+  await saveData(); render();
+}
+async function warnPlayer(id){
+  const p = state.data.players.find(p=>p.id===id); if(!p) return;
+  p.warnings += 1;
+  await saveData(); toast(state.lang==='ar'?'تم تسجيل إنذار':'Warning recorded'); render();
+}
+window.deletePlayer=deletePlayer; window.promotePlayer=promotePlayer; window.toggleCaptain=toggleCaptain; window.warnPlayer=warnPlayer;
+
+function toggleEditPlayer(id){
+  const box = document.getElementById('edit-form-'+id);
+  if(box.innerHTML){ box.innerHTML=''; return; }
+  const p = state.data.players.find(p=>p.id===id); if(!p) return;
+  box.innerHTML = `
+  <div class="card card-pad" style="margin-top:12px;">
+    <div class="field-row">
+      <div class="field"><label>${state.lang==='ar'?'اسم اللاعب':'Player name'}</label><input id="ep-name-${id}" value="${esc(p.playerName)}"></div>
+      <div class="field"><label>${state.lang==='ar'?'اسم المستخدم':'Username'}</label><input id="ep-user-${id}" value="${esc(p.username)}"></div>
+    </div>
+    <div class="field-row">
+      <div class="field"><label>${state.lang==='ar'?'المركز':'Position'}</label><input id="ep-pos-${id}" value="${esc(p.position)}"></div>
+      <div class="field"><label>OVR</label><input id="ep-ovr-${id}" type="number" value="${p.overall}"></div>
+    </div>
+    <div class="field-row">
+      <div class="field"><label>${state.lang==='ar'?'الأهداف':'Goals'}</label><input id="ep-goals-${id}" type="number" value="${p.goals}"></div>
+      <div class="field"><label>${state.lang==='ar'?'الأسيست':'Assists'}</label><input id="ep-assists-${id}" type="number" value="${p.assists}"></div>
+    </div>
+    <div class="field-row">
+      <div class="field"><label>${state.lang==='ar'?'المباريات':'Matches'}</label><input id="ep-matches-${id}" type="number" value="${p.matches}"></div>
+      <div class="field"><label>${state.lang==='ar'?'الحالة':'Status'}</label>
+        <select id="ep-status-${id}"><option ${p.status==='نشط'?'selected':''}>نشط</option><option ${p.status==='إصابة'?'selected':''}>إصابة</option><option ${p.status==='موقوف'?'selected':''}>موقوف</option><option ${p.status==='غير نشط'?'selected':''}>غير نشط</option></select>
+      </div>
+    </div>
+    <div style="display:flex; gap:8px;">
+      <button class="btn btn-gold btn-sm" onclick="saveEditPlayer('${id}')">💾 ${state.lang==='ar'?'حفظ التعديلات':'Save changes'}</button>
+      <button class="btn btn-ghost btn-sm" onclick="toggleEditPlayer('${id}')">${state.lang==='ar'?'إلغاء':'Cancel'}</button>
+    </div>
+  </div>`;
+}
+window.toggleEditPlayer = toggleEditPlayer;
+
+async function saveEditPlayer(id){
+  const p = state.data.players.find(p=>p.id===id); if(!p) return;
+  const g=key=>document.getElementById('ep-'+key+'-'+id);
+  const newUsername = g('user').value.trim();
+  if(!newUsername){ toast(state.lang==='ar'?'اسم المستخدم مطلوب':'Username is required','err'); return; }
+  const clash = state.data.players.some(pl=>pl.id!==id && pl.username.toLowerCase()===newUsername.toLowerCase());
+  if(clash){ toast(state.lang==='ar'?'اسم المستخدم مستخدم بالفعل':'Username already taken','err'); return; }
+  const wasSession = state.session === p.username;
+  p.playerName = g('name').value.trim() || p.playerName;
+  p.username = newUsername;
+  p.position = g('pos').value.trim() || p.position;
+  p.overall = Number(g('ovr').value) || p.overall;
+  p.goals = Number(g('goals').value) || 0;
+  p.assists = Number(g('assists').value) || 0;
+  p.matches = Number(g('matches').value) || 0;
+  p.status = g('status').value;
+  await saveData();
+  if(wasSession) await saveSession(p.username);
+  toast(state.lang==='ar'?'تم حفظ التعديلات':'Changes saved','ok');
+  render();
+}
+window.saveEditPlayer = saveEditPlayer;
+
+async function importImageSquad(){
+  const confirmMsg = state.lang==='ar'
+    ? 'سيتم استبدال قائمة اللاعبين الحالية بالتشكيلة الجديدة (خالد، بيدري، محسن، احمد، مهند، محمد) وجعل خالد هو الأونر. هل تريد المتابعة؟'
+    : 'This will replace the current player list with the new lineup (Khaled, Beidri, Mohsen, Ahmed, Muhannad, Mohammed) and make Khaled the owner. Continue?';
+  if(!confirm(confirmMsg)) return;
+  const now = Date.now();
+  state.data.players = [
+    {id:uid('p'), username:'Khaled_RM', password:'Komet2026', playerName:'خالد', discord:'', age:18, country:'', position:'RM - جناح أيمن', foot:'يمنى', role:'owner', overall:87, goals:0, assists:0, matches:0, trainings:0, warnings:0, yellow:0, red:0, status:'نشط', rank:'محترف', isCaptain:false, isVice:false, lastActive:now},
+    {id:uid('p'), username:'Baidri_CAM', password:'1234', playerName:'بيدري', discord:'', age:18, country:'', position:'CAM - صانع ألعاب هجومي', foot:'يمنى', role:'player', overall:91, goals:0, assists:0, matches:0, trainings:0, warnings:0, yellow:0, red:0, status:'نشط', rank:'نخبة', isCaptain:false, isVice:false, lastActive:now},
+    {id:uid('p'), username:'Mohsen_CM', password:'1234', playerName:'محسن', discord:'', age:18, country:'', position:'CM - وسط', foot:'يمنى', role:'player', overall:91, goals:0, assists:0, matches:0, trainings:0, warnings:0, yellow:0, red:0, status:'نشط', rank:'نخبة', isCaptain:false, isVice:false, lastActive:now},
+    {id:uid('p'), username:'Ahmed_LM', password:'1234', playerName:'احمد', discord:'', age:18, country:'', position:'LM - جناح أيسر', foot:'يسرى', role:'player', overall:91, goals:0, assists:0, matches:0, trainings:0, warnings:0, yellow:0, red:0, status:'نشط', rank:'نخبة', isCaptain:false, isVice:false, lastActive:now},
+    {id:uid('p'), username:'Muhannad_CDM', password:'1234', playerName:'مهند', discord:'', age:18, country:'', position:'CDM - وسط دفاعي', foot:'يمنى', role:'player', overall:92, goals:0, assists:0, matches:0, trainings:0, warnings:0, yellow:0, red:0, status:'نشط', rank:'نخبة', isCaptain:false, isVice:false, lastActive:now},
+    {id:uid('p'), username:'Mohammed_GK', password:'1234', playerName:'محمد', discord:'', age:18, country:'', position:'GK - حارس مرمى', foot:'يمنى', role:'player', overall:90, goals:0, assists:0, matches:0, trainings:0, warnings:0, yellow:0, red:0, status:'نشط', rank:'نخبة', isCaptain:false, isVice:false, lastActive:now},
+  ];
+  await saveData();
+  await saveSession(null);
+  toast(state.lang==='ar'?'تم استيراد التشكيلة الجديدة':'New lineup imported','ok');
+  render();
+  navigate('login');
+}
+window.importImageSquad = importImageSquad;
+
+function openAddMatch(){
+  document.getElementById('add-match-form').innerHTML = `
+  <div class="card card-pad" style="margin-bottom:16px;">
+    <div class="field-row">
+      <div class="field"><label>${state.lang==='ar'?'الخصم':'Opponent'}</label><input id="am-opp"></div>
+      <div class="field"><label>${state.lang==='ar'?'التاريخ':'Date'}</label><input id="am-date" type="date"></div>
+    </div>
+    <div class="field"><label>${state.lang==='ar'?'الوقت':'Time'}</label><input id="am-time" placeholder="20:00"></div>
+    <button class="btn btn-gold btn-sm" onclick="addMatch()">${state.lang==='ar'?'إضافة':'Add'}</button>
+  </div>`;
+}
+window.openAddMatch = openAddMatch;
+async function addMatch(){
+  const opp = document.getElementById('am-opp').value.trim();
+  const date = document.getElementById('am-date').value || new Date().toISOString().slice(0,10);
+  const time = document.getElementById('am-time').value;
+  if(!opp){ toast(state.lang==='ar'?'أدخل اسم الخصم':'Enter opponent name','err'); return; }
+  state.data.matches.unshift({id:uid('m'), opponent:opp, date, time, type:'upcoming'});
+  await saveData(); toast(state.lang==='ar'?'تمت إضافة المباراة':'Match added','ok'); render();
+}
+window.addMatch = addMatch;
+async function deleteMatch(id){
+  state.data.matches = state.data.matches.filter(m=>m.id!==id);
+  await saveData(); render();
+}
+window.deleteMatch = deleteMatch;
+
+function openResultForm(id){
+  const m = state.data.matches.find(m=>m.id===id);
+  document.getElementById('result-form').innerHTML = `
+  <div class="card card-pad" style="margin-top:16px;">
+    <h3 style="margin-bottom:14px;">${state.lang==='ar'?'نتيجة مباراة':'Result for'} ${esc(m.opponent)}</h3>
+    <div class="field-row">
+      <div class="field"><label>FC Komet</label><input id="rs-us" type="number" value="0"></div>
+      <div class="field"><label>${esc(m.opponent)}</label><input id="rs-opp" type="number" value="0"></div>
+    </div>
+    <div class="field"><label>${state.lang==='ar'?'أفضل لاعب':'Man of the match'}</label>
+      <select id="rs-motm">${state.data.players.map(p=>`<option>${esc(p.playerName)}</option>`).join('')}</select>
+    </div>
+    <div class="field-row">
+      <div class="field"><label>${state.lang==='ar'?'الاستحواذ %':'Possession %'}</label><input id="rs-poss" type="number" value="55"></div>
+      <div class="field"><label>${state.lang==='ar'?'التسديدات':'Shots'}</label><input id="rs-shots" type="number" value="10"></div>
+    </div>
+    <div class="field"><label>${state.lang==='ar'?'دقة التمرير %':'Pass accuracy %'}</label><input id="rs-pass" type="number" value="85"></div>
+    <button class="btn btn-gold btn-sm" onclick="submitResult('${id}')">${state.lang==='ar'?'حفظ النتيجة':'Save result'}</button>
+  </div>`;
+}
+window.openResultForm = openResultForm;
+async function submitResult(id){
+  const m = state.data.matches.find(m=>m.id===id); if(!m) return;
+  m.type='played';
+  m.scoreUs=Number(document.getElementById('rs-us').value)||0;
+  m.scoreOpp=Number(document.getElementById('rs-opp').value)||0;
+  m.motm=document.getElementById('rs-motm').value;
+  m.possession=Number(document.getElementById('rs-poss').value)||50;
+  m.shots=Number(document.getElementById('rs-shots').value)||0;
+  m.passAcc=Number(document.getElementById('rs-pass').value)||0;
+  await saveData(); toast(state.lang==='ar'?'تم حفظ النتيجة':'Result saved','ok'); render();
+}
+window.submitResult = submitResult;
+
+async function postNews(){
+  const title=document.getElementById('nw-title').value.trim();
+  const body=document.getElementById('nw-body').value.trim();
+  const cat=document.getElementById('nw-cat').value;
+  if(!title||!body){ toast(state.lang==='ar'?'أكمل الحقول':'Fill the fields','err'); return; }
+  state.data.news.unshift({id:uid('n'), title, body, cat, date:Date.now()});
+  await saveData(); toast(state.lang==='ar'?'تم النشر':'Published','ok'); render();
+}
+window.postNews = postNews;
+async function deleteNews(id){
+  state.data.news = state.data.news.filter(n=>n.id!==id);
+  await saveData(); render();
+}
+window.deleteNews = deleteNews;
+
+/* ---- Discord webhook ---- */
+async function saveWebhook(){
+  const url = document.getElementById('wh-url').value.trim();
+  const msg = document.getElementById('wh-msg');
+  if(url && !url.startsWith('https://discord.com/api/webhooks/') && !url.startsWith('https://discordapp.com/api/webhooks/')){
+    msg.innerHTML = `<div class="form-msg err">${state.lang==='ar'?'الرابط لا يبدو كرابط Webhook صحيح من ديسكورد':'This does not look like a valid Discord webhook URL'}</div>`;
+    return;
+  }
+  state.data.settingsMeta.webhookUrl = url;
+  await saveData();
+  msg.innerHTML = `<div class="form-msg ok">${state.lang==='ar'?'تم الحفظ بنجاح':'Saved successfully'}</div>`;
+  toast(state.lang==='ar'?'تم حفظ رابط الويبهوك':'Webhook URL saved','ok');
+  render();
+}
+async function clearWebhook(){
+  state.data.settingsMeta.webhookUrl = '';
+  await saveData(); toast(state.lang==='ar'?'تم إزالة الربط':'Disconnected'); render();
+}
+async function testWebhook(){
+  const url = document.getElementById('wh-url').value.trim();
+  const msg = document.getElementById('wh-msg');
+  if(!url){ msg.innerHTML = `<div class="form-msg err">${state.lang==='ar'?'أدخل رابط الويبهوك أولًا':'Enter a webhook URL first'}</div>`; return; }
+  const ok = await postToDiscord(url, {
+    title: state.lang==='ar' ? '✅ اختبار الاتصال' : '✅ Connection test',
+    description: state.lang==='ar' ? 'إذا وصلتك هذه الرسالة، فربط موقع FC Komet بالديسكورد يعمل بنجاح 🎉' : 'If you can see this, the FC Komet site is successfully connected to Discord 🎉',
+    fields: []
+  });
+  msg.innerHTML = ok
+    ? `<div class="form-msg ok">${state.lang==='ar'?'تم الإرسال! تحقق من الروم':'Sent! Check your channel'}</div>`
+    : `<div class="form-msg err">${state.lang==='ar'?'فشل الإرسال، تأكد من صحة الرابط':'Failed to send, double-check the URL'}</div>`;
+}
+window.saveWebhook = saveWebhook; window.clearWebhook = clearWebhook; window.testWebhook = testWebhook;
+
+async function postToDiscord(url, {title, description, fields}){
+  if(!url) return false;
+  try{
+    const res = await fetch(url, {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({
+        username: 'FC Komet',
+        embeds: [{
+          title,
+          description: description || undefined,
+          color: 13938487,
+          fields: fields && fields.length ? fields : undefined,
+          timestamp: new Date().toISOString(),
+        }]
+      })
+    });
+    return res.ok || res.status===204;
+  }catch(e){ return false; }
+}
+async function notifyNewRequest(r){
+  const url = state.data.settingsMeta.webhookUrl;
+  if(!url) return;
+  await postToDiscord(url, {
+    title: '📥 طلب انضمام جديد — FC Komet',
+    fields: [
+      {name:'اسم اللاعب', value:r.playerName||'-', inline:true},
+      {name:'اسم المستخدم', value:r.username||'-', inline:true},
+      {name:'المركز', value:r.position||'-', inline:true},
+      {name:'الدولة', value:r.country||'-', inline:true},
+      {name:'العمر', value:String(r.age||'-'), inline:true},
+      {name:'ديسكورد', value:r.discord||'-', inline:true},
+    ]
+  });
+}
+
+/* ============================ TEAM ============================ */
+function playerCard(p){
+  return `<div class="card player-card glow-hover">
+    ${p.isCaptain?`<span class="badge-cap">© ${state.lang==='ar'?'كابتن':'Captain'}</span>`:p.isVice?`<span class="badge-cap">${state.lang==='ar'?'نائب':'Vice'}</span>`:''}
+    <div class="ovr-ring">${p.overall}</div>
+    <div class="avatar">${initials(p.playerName)}</div>
+    <div class="p-name">${esc(p.playerName)}</div>
+    <div class="p-pos">${esc(p.position)}</div>
+    <div class="p-stats">
+      <div class="p-stat"><b>${p.goals}</b><span>${state.lang==='ar'?'أهداف':'GOALS'}</span></div>
+      <div class="p-stat"><b>${p.assists}</b><span>${state.lang==='ar'?'أسيست':'ASSIST'}</span></div>
+      <div class="p-stat"><b>${p.matches}</b><span>${state.lang==='ar'?'مباريات':'MATCH'}</span></div>
+    </div>
+  </div>`;
+}
+function viewTeam(){
+  const d = state.data;
+  const starters = d.players.slice(0,5);
+  const bench = d.players.slice(5);
+  return `<section class="section">
+    <div class="wrap">
+      <div class="eyebrow">${state.lang==='ar'?'التشكيلة':'Squad'}</div>
+      <div class="section-title">${state.lang==='ar'?'فريق FC Komet':'FC Komet Squad'}</div>
+      <div class="section-sub">${state.lang==='ar'?'تعرّف على لاعبي النادي، مراكزهم وتقييماتهم':'Meet the club players, positions and ratings'}</div>
+      <h3 style="margin-bottom:16px; color:var(--gold);">${state.lang==='ar'?'التشكيلة الأساسية':'Starting XI'}</h3>
+      <div class="grid grid-4">${starters.map(p=>playerCard(p)).join('')}</div>
+      ${bench.length?`<h3 style="margin:34px 0 16px; color:var(--gold);">${state.lang==='ar'?'دكة البدلاء':'Bench'}</h3><div class="grid grid-4">${bench.map(p=>playerCard(p)).join('')}</div>`:''}
+    </div>
+  </section>`;
+}
+
+/* ============================ MATCHES ============================ */
+function viewMatches(){
+  const d = state.data;
+  const upcoming = d.matches.filter(m=>m.type==='upcoming');
+  const played = d.matches.filter(m=>m.type==='played');
+  return `<section class="section">
+    <div class="wrap">
+      <div class="eyebrow">${state.lang==='ar'?'الجدول':'Schedule'}</div>
+      <div class="section-title">${state.lang==='ar'?'المباريات':'Matches'}</div>
+      <h3 style="margin-bottom:16px; color:var(--gold);">${state.lang==='ar'?'المباريات القادمة':'Upcoming'}</h3>
+      ${upcoming.length ? `<div class="grid grid-2">${upcoming.map(m=>matchCard(m)).join('')}</div>` : emptyBlock(state.lang==='ar'?'لا توجد مباريات قادمة حاليًا':'No upcoming matches')}
+      <div class="divider-gold"></div>
+      <h3 style="margin-bottom:16px; color:var(--gold);">${state.lang==='ar'?'نتائج سابقة':'Past results'}</h3>
+      ${played.length ? `<div class="grid grid-2">${played.map(m=>matchCard(m)).join('')}</div>` : emptyBlock(state.lang==='ar'?'لا توجد نتائج بعد':'No results yet')}
+    </div>
+  </section>`;
+}
+function matchCard(m){
+  const win = m.type==='played' && m.scoreUs>m.scoreOpp;
+  const draw = m.type==='played' && m.scoreUs===m.scoreOpp;
+  return `<div class="card match-card glow-hover">
+    <div class="match-top"><span>📅 ${fmtDate(m.date)} ${m.time?('· '+m.time):''}</span>${m.type==='played'?`<span class="tag ${win?'tag-green':draw?'tag-gray':'tag-red'}">${win?(state.lang==='ar'?'فوز':'Win'):draw?(state.lang==='ar'?'تعادل':'Draw'):(state.lang==='ar'?'خسارة':'Loss')}</span>`:`<span class="tag tag-gold">${state.lang==='ar'?'قادمة':'Upcoming'}</span>`}</div>
+    <div class="match-mid">
+      <div class="match-team">FC Komet</div>
+      ${m.type==='played'?`<div class="match-score">${m.scoreUs} - ${m.scoreOpp}</div>`:`<div class="match-vs">VS</div>`}
+      <div class="match-team">${esc(m.opponent)}</div>
+    </div>
+    ${m.type==='played'?`<div class="match-extra">
+      <span>⭐ MOTM: <b>${esc(m.motm||'-')}</b></span>
+      <span>${state.lang==='ar'?'الاستحواذ':'Possession'}: <b>${m.possession}%</b></span>
+      <span>${state.lang==='ar'?'تسديدات':'Shots'}: <b>${m.shots}</b></span>
+      <span>${state.lang==='ar'?'دقة التمرير':'Pass acc.'}: <b>${m.passAcc}%</b></span>
+    </div>`:''}
+  </div>`;
+}
+
+/* ============================ ACHIEVEMENTS ============================ */
+function viewAchievements(){
+  const d = state.data;
+  const topScorer = [...d.players].sort((a,b)=>b.goals-a.goals)[0];
+  const topAssist = [...d.players].sort((a,b)=>b.assists-a.assists)[0];
+  const topPlayer = [...d.players].sort((a,b)=>b.overall-a.overall)[0];
+  return `<section class="section">
+    <div class="wrap">
+      <div class="eyebrow">${state.lang==='ar'?'قاعة الشرف':'Hall of fame'}</div>
+      <div class="section-title">${state.lang==='ar'?'إنجازات النادي':'Club achievements'}</div>
+      <div class="grid grid-3" style="margin-bottom:36px;">
+        <div class="card card-pad glow-hover" style="text-align:center;"><div style="font-size:30px;">👑</div><div style="margin-top:10px; color:var(--muted); font-size:12.5px;">${state.lang==='ar'?'أفضل لاعب':'Best Player'}</div><div style="font-weight:800; margin-top:6px;">${esc(topPlayer?.playerName||'-')}</div></div>
+        <div class="card card-pad glow-hover" style="text-align:center;"><div style="font-size:30px;">⚽</div><div style="margin-top:10px; color:var(--muted); font-size:12.5px;">${state.lang==='ar'?'الهداف':'Top Scorer'}</div><div style="font-weight:800; margin-top:6px;">${esc(topScorer?.playerName||'-')} (${topScorer?.goals||0})</div></div>
+        <div class="card card-pad glow-hover" style="text-align:center;"><div style="font-size:30px;">🎯</div><div style="margin-top:10px; color:var(--muted); font-size:12.5px;">${state.lang==='ar'?'صانع الألعاب':'Top Assister'}</div><div style="font-weight:800; margin-top:6px;">${esc(topAssist?.playerName||'-')} (${topAssist?.assists||0})</div></div>
+      </div>
+      <h3 style="margin-bottom:16px; color:var(--gold);">${state.lang==='ar'?'البطولات والكؤوس':'Titles & trophies'}</h3>
+      ${d.achievements.length ? `<div class="grid grid-2">${d.achievements.map(a=>`
+        <div class="card card-pad glow-hover" style="display:flex; gap:16px; align-items:flex-start;">
+          <div style="font-size:30px;">🏆</div>
+          <div><div style="font-weight:800; font-size:15.5px;">${esc(a.title)}</div><div style="color:var(--muted); font-size:12px; margin:4px 0 8px;">${fmtDate(a.date)} · ${esc(a.type)}</div><div style="color:var(--muted); font-size:13px; line-height:1.8;">${esc(a.desc)}</div></div>
+        </div>`).join('')}</div>` : emptyBlock(state.lang==='ar'?'لا توجد بطولات مسجلة بعد':'No titles recorded yet')}
+    </div>
+  </section>`;
+}
+
+/* ============================ STATS ============================ */
+function viewStats(){
+  const cols = [
+    ['playerName', state.lang==='ar'?'اللاعب':'Player'],
+    ['goals', state.lang==='ar'?'أهداف':'Goals'],
+    ['assists', state.lang==='ar'?'أسيست':'Assists'],
+    ['matches', state.lang==='ar'?'مباريات':'Matches'],
+    ['overall', state.lang==='ar'?'التقييم':'Rating'],
+    ['yellow', state.lang==='ar'?'صفراء':'Yellow'],
+    ['red', state.lang==='ar'?'حمراء':'Red'],
+  ];
+  let rows = state.data.players.filter(p=>p.playerName.toLowerCase().includes(state.statSearch.toLowerCase()) || p.username.toLowerCase().includes(state.statSearch.toLowerCase()));
+  rows = rows.sort((a,b)=>{
+    const va=a[state.statSort], vb=b[state.statSort];
+    if(typeof va==='string') return state.statDir==='asc' ? va.localeCompare(vb) : vb.localeCompare(va);
+    return state.statDir==='asc' ? va-vb : vb-va;
+  });
+  return `<section class="section">
+    <div class="wrap">
+      <div class="eyebrow">${state.lang==='ar'?'لوحة الأرقام':'Numbers board'}</div>
+      <div class="section-title">${state.lang==='ar'?'إحصائيات اللاعبين':'Player statistics'}</div>
+      <div class="search-bar">
+        <input placeholder="${state.lang==='ar'?'ابحث عن لاعب...':'Search for a player...'}" oninput="state.statSearch=this.value; renderStatsTable();" value="${esc(state.statSearch)}">
+      </div>
+      <div class="tbl-wrap"><table>
+        <thead><tr>${cols.map(([k,l])=>`<th onclick="sortStats('${k}')">${l} ${state.statSort===k?(state.statDir==='asc'?'▲':'▼'):''}</th>`).join('')}</tr></thead>
+        <tbody id="stats-tbody">${statsRows(rows,cols)}</tbody>
+      </table></div>
+    </div>
+  </section>`;
+}
+function statsRows(rows,cols){
+  if(!rows.length) return `<tr><td colspan="${cols.length}" style="text-align:center; padding:30px; color:var(--muted);">${state.lang==='ar'?'لا توجد نتائج':'No results'}</td></tr>`;
+  return rows.map(p=>`<tr>${cols.map(([k])=>`<td>${k==='playerName'?('<b>'+esc(p[k])+'</b>'):esc(p[k])}</td>`).join('')}</tr>`).join('');
+}
+function sortStats(k){
+  if(state.statSort===k){ state.statDir = state.statDir==='asc'?'desc':'asc'; } else { state.statSort=k; state.statDir='desc'; }
+  render();
+}
+window.sortStats = sortStats;
+function renderStatsTable(){ render(); } // simple full re-render, cursor position not critical for short queries
+window.renderStatsTable = renderStatsTable;
+
+/* ============================ NEWS ============================ */
+function newsCard(n){
+  const icons = {'نتائج':'⚽','انتقالات':'🔁','تدريبات':'🏋️','إعلان':'📢'};
+  return `<div class="card news-item glow-hover">
+    <div class="news-icon">${icons[n.cat]||'📰'}</div>
+    <div><div class="news-date">${fmtDate(n.date)} · ${esc(n.cat)}</div><div class="news-title">${esc(n.title)}</div><div class="news-body">${esc(n.body)}</div></div>
+  </div>`;
+}
+function viewNews(){
+  return `<section class="section"><div class="wrap">
+    <div class="eyebrow">${state.lang==='ar'?'غرفة الأخبار':'Newsroom'}</div>
+    <div class="section-title">${state.lang==='ar'?'أخبار النادي':'Club News'}</div>
+    <div class="grid grid-3">${state.data.news.map(n=>newsCard(n)).join('') || emptyBlock(state.lang==='ar'?'لا توجد أخبار بعد':'No news yet')}</div>
+  </div></section>`;
+}
+
+/* ============================ CONTACT ============================ */
+function viewContact(){
+  return `<section class="section"><div class="wrap">
+    <div class="eyebrow">${state.lang==='ar'?'ابقَ على تواصل':'Get in touch'}</div>
+    <div class="section-title">${state.lang==='ar'?'تواصل معنا':'Contact us'}</div>
+    <div class="grid grid-2">
+      <div class="card card-pad">
+        <h3 style="margin-bottom:16px;">${state.lang==='ar'?'روابط سريعة':'Quick links'}</h3>
+        <div class="mini-list">
+          <div class="mini-item"><span>🎮 Discord</span><button class="btn btn-gold btn-sm" onclick="toast('${state.lang==='ar'?'رابط الديسكورد سيُضاف من قبل الإدارة':'Discord link to be added by staff'}')">${state.lang==='ar'?'انضم':'Join'}</button></div>
+          <div class="mini-item"><span>🕹️ Roblox Group</span><button class="btn btn-gold btn-sm" onclick="toast('${state.lang==='ar'?'رابط مجموعة روبلوكس سيُضاف من قبل الإدارة':'Roblox group link to be added by staff'}')">${state.lang==='ar'?'عرض':'View'}</button></div>
+        </div>
+      </div>
+      <div class="card card-pad">
+        <h3 style="margin-bottom:16px;">${state.lang==='ar'?'نموذج تواصل':'Contact form'}</h3>
+        <div class="field"><label>${state.lang==='ar'?'الاسم':'Name'}</label><input id="ct-name"></div>
+        <div class="field"><label>${state.lang==='ar'?'البريد أو ديسكورد':'Email or Discord'}</label><input id="ct-email"></div>
+        <div class="field"><label>${state.lang==='ar'?'الرسالة':'Message'}</label><textarea id="ct-msg" rows="4"></textarea></div>
+        <button class="btn btn-gold btn-block" onclick="sendMessage()">${state.lang==='ar'?'إرسال':'Send'}</button>
+        <div id="ct-result"></div>
+      </div>
+    </div>
+  </div></section>`;
+}
+async function sendMessage(){
+  const name=document.getElementById('ct-name').value.trim();
+  const email=document.getElementById('ct-email').value.trim();
+  const text=document.getElementById('ct-msg').value.trim();
+  if(!name||!text){ toast(state.lang==='ar'?'أكمل الحقول':'Fill the fields','err'); return; }
+  state.data.messages.push({id:uid('msg'), name, email, text, date:Date.now()});
+  await saveData();
+  document.getElementById('ct-result').innerHTML = `<div class="form-msg ok">${state.lang==='ar'?'تم إرسال رسالتك بنجاح':'Your message was sent'}</div>`;
+  document.getElementById('ct-name').value=''; document.getElementById('ct-email').value=''; document.getElementById('ct-msg').value='';
+}
+window.sendMessage = sendMessage;
+
+/* ============================ SETTINGS ============================ */
+function viewSettings(){
+  const u = currentUser();
+  return `<section class="section"><div class="wrap" style="max-width:640px;">
+    <div class="eyebrow">${L('settings')}</div>
+    <div class="section-title">${L('settings')}</div>
+    <div class="card card-pad" style="margin-bottom:20px;">
+      <div class="row-flex" style="margin-bottom:16px;"><span>${state.lang==='ar'?'اللغة':'Language'}</span>
+        <button class="btn btn-ghost btn-sm" onclick="toggleLang()">${state.lang==='ar'?'🇺🇸 English':'🇸🇦 العربية'}</button>
+      </div>
+      <div class="row-flex"><span>${state.lang==='ar'?'إشعارات داخل الموقع':'In-site notifications'}</span>
+        <div class="switch on" onclick="this.classList.toggle('on'); toast('${state.lang==='ar'?'تم تحديث الإعداد':'Setting updated'}')"><i></i></div>
+      </div>
+    </div>
+    ${u?`<div class="card card-pad">
+      <h3 style="margin-bottom:14px;">${state.lang==='ar'?'إعدادات الحساب':'Account settings'}</h3>
+      <div class="field"><label>${state.lang==='ar'?'كلمة مرور جديدة':'New password'}</label><input id="st-pass" type="password"></div>
+      <button class="btn btn-gold btn-sm" onclick="changePassword()">${state.lang==='ar'?'تحديث كلمة المرور':'Update password'}</button>
+      <div class="divider-gold"></div>
+      <button class="btn btn-ghost btn-block" onclick="doLogout()">${L('logout')}</button>
+    </div>`:''}
+  </div></section>`;
+}
+async function changePassword(){
+  const u = currentUser(); const v = document.getElementById('st-pass').value;
+  if(!v || v.length<3){ toast(state.lang==='ar'?'كلمة المرور قصيرة جدًا':'Password too short','err'); return; }
+  u.password = v; await saveData(); toast(state.lang==='ar'?'تم تحديث كلمة المرور':'Password updated','ok');
+}
+window.changePassword = changePassword;
+
+/* ============================ SCOREBOARD COUNT ANIM ============================ */
+function animateCounts(){
+  document.querySelectorAll('.score-num[data-count]').forEach(el=>{
+    const target = parseInt(el.getAttribute('data-count'))||0;
+    let cur = 0; const step = Math.max(1, Math.ceil(target/40));
+    const t = setInterval(()=>{ cur+=step; if(cur>=target){cur=target; clearInterval(t);} el.textContent=cur; }, 25);
+  });
+}
+
+/* ============================ INIT ============================ */
+async function init(){
+  const minSplash = new Promise(res=>setTimeout(res, 1100));
+  await Promise.all([loadAll(), minSplash]);
+  state.loaded = true;
+  render();
+  document.getElementById('splash').classList.add('hide');
+  animateCounts();
+}
+// re-run count animation whenever home renders
+const _origRender = render;
+render = function(){ _origRender(); if(state.route==='home' && state.loaded) setTimeout(animateCounts, 50); };
+
+init();
+</script>
+</body>
+</html>
